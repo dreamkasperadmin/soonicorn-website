@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Soonicorn — Soon to be Unicorn.</title>
+<meta name="description" content="Soonicorn Tech Pvt Ltd — a venture studio building inevitable software. HomeoIQ is our first launch." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --bg-raised: #111111;
+    --bg-card: #0F0F0F;
+    --fg: #F5F5F3;
+    --fg-dim: #A1A1A1;
+    --fg-faint: #555555;
+    --border: #1F1F1F;
+    --border-bright: #2A2A2A;
+    --accent: #F5F5F3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay for analog warmth over the digital sharpness */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.035;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- NAVIGATION ---------- */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10, 10, 10, 0.7);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s ease;
+  }
+  nav.scrolled { border-bottom-color: var(--border); }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--fg);
+  }
+  .nav-logo img {
+    width: 28px; height: 28px;
+    filter: invert(1);
+  }
+  .nav-logo span {
+    font-family: 'Geist', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .nav-right a {
+    color: var(--fg-dim);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition: color 0.2s ease;
+  }
+  .nav-right a:hover { color: var(--fg); }
+
+  .nav-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--fg-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+  }
+  .nav-status::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #10B981;
+    box-shadow: 0 0 8px #10B981;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    min-height: 100vh;
+    padding: 140px 40px 80px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Animated grid background */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 80px 80px;
+    background-position: -1px -1px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 80%);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    max-width: 1280px;
+    margin: 0 auto;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--fg-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+  }
+  .hero-eyebrow span {
+    color: var(--fg-faint);
+    margin: 0 8px;
+  }
+
+  .hero-title {
+    font-family: 'Geist', sans-serif;
+    font-weight: 800;
+    font-size: clamp(48px, 9vw, 144px);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    margin-bottom: 32px;
+  }
+  .hero-title .line {
+    display: block;
+    overflow: hidden;
+  }
+  .hero-title .line span {
+    display: block;
+    transform: translateY(110%);
+    opacity: 0;
+    animation: revealUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .hero-title .line:nth-child(1) span { animation-delay: 0.2s; }
+  .hero-title .line:nth-child(2) span { animation-delay: 0.35s; }
+  .hero-title .line:nth-child(3) span {
+    animation-delay: 0.5s;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--fg-dim);
+  }
+
+  @keyframes revealUp {
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-sub {
+    max-width: 560px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--fg-dim);
+    margin-bottom: 48px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 48px;
+    flex-wrap: wrap;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards;
+  }
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hero-meta-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--fg-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .hero-meta-value {
+    font-size: 14px;
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  /* Floating mark in hero */
+  .hero-mark {
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(200px, 28vw, 420px);
+    opacity: 0.08;
+    filter: invert(1);
+    pointer-events: none;
+    z-index: 1;
+    animation: floatMark 8s ease-in-out infinite;
+  }
+  @keyframes floatMark {
+    0%, 100% { transform: translateY(-50%) rotate(0deg); }
+    50% { transform: translateY(calc(-50% - 12px)) rotate(-1deg); }
+  }
+
+  /* ---------- SECTION HEADER ---------- */
+  section {
+    padding: 120px 40px;
+    position: relative;
+  }
+  .section-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--fg-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--fg-dim);
+  }
+
+  .section-title {
+    font-family: 'Geist', sans-serif;
+    font-weight: 700;
+    font-size: clamp(32px, 5vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    margin-bottom: 24px;
+    max-width: 900px;
+  }
+  .section-title em {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--fg-dim);
+  }
+
+  .section-desc {
+    font-size: 16px;
+    color: var(--fg-dim);
+    max-width: 560px;
+    line-height: 1.55;
+  }
+
+  /* ---------- PRODUCTS ---------- */
+  #products { padding-top: 40px; }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    margin-top: 64px;
+  }
+
+  .product-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: border-color 0.4s ease, transform 0.4s ease;
+    position: relative;
+  }
+  .product-card:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-2px);
+  }
+
+  .product-banner {
+    width: 100%;
+    aspect-ratio: 2.2 / 1;
+    overflow: hidden;
+    position: relative;
+    background: #0A0A0A;
+  }
+  .product-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .product-card:hover .product-banner img {
+    transform: scale(1.02);
+  }
+  /* Subtle top gradient to marry the banner into the card */
+  .product-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 75%, rgba(15,15,15,0.4) 100%);
+    pointer-events: none;
+  }
+
+  .product-body {
+    padding: 40px;
+  }
+
+  .product-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .product-title-block {
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .product-index {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--fg-faint);
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .product-index .dot {
+    width: 6px; height: 6px;
+    background: #10B981;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #10B981;
+  }
+
+  .product-name {
+    font-family: 'Geist', sans-serif;
+    font-weight: 700;
+    font-size: 36px;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .product-tagline {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 18px;
+    color: var(--fg-dim);
+    line-height: 1.3;
+  }
+
+  .product-visit {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--border-bright);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--fg);
+    text-decoration: none;
+    transition: background 0.3s ease, border-color 0.3s ease;
+    white-space: nowrap;
+  }
+  .product-visit:hover {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+  .product-visit svg { transition: transform 0.3s ease; }
+  .product-visit:hover svg { transform: translate(2px, -2px); }
+
+  .product-desc {
+    font-size: 15px;
+    color: var(--fg-dim);
+    line-height: 1.65;
+    max-width: 680px;
+    margin-bottom: 32px;
+  }
+
+  .product-stores {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+
+  .store-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    background: #F5F5F3;
+    color: #0A0A0A;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: transform 0.2s ease, background 0.2s ease;
+    min-width: 180px;
+  }
+  .store-btn:hover {
+    transform: translateY(-1px);
+    background: #fff;
+  }
+  .store-btn svg { width: 26px; height: 26px; flex-shrink: 0; }
+  .store-btn .store-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .store-btn .store-small {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    opacity: 0.7;
+  }
+  .store-btn .store-big {
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* Coming-soon product shell (for future expansion) */
+  .product-card.coming-soon {
+    opacity: 0.55;
+    background: transparent;
+    border-style: dashed;
+  }
+  .product-card.coming-soon:hover { opacity: 0.75; transform: none; }
+
+  /* ---------- CONTACT ---------- */
+  #contact {
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  #contact::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 120px 120px;
+    mask-image: radial-gradient(ellipse 60% 80% at 80% 50%, black 20%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse 60% 80% at 80% 50%, black 20%, transparent 70%);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 80px;
+    margin-top: 64px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .contact-headline {
+    font-family: 'Geist', sans-serif;
+    font-weight: 700;
+    font-size: clamp(40px, 6vw, 80px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .contact-headline em {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--fg-dim);
+  }
+
+  .contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .contact-block {
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+  }
+  .contact-block:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .contact-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--fg-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .contact-value {
+    font-size: 17px;
+    color: var(--fg);
+    line-height: 1.5;
+    text-decoration: none;
+    display: block;
+    transition: color 0.2s ease;
+  }
+  a.contact-value:hover { color: var(--fg-dim); }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    padding: 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--fg-faint);
+    letter-spacing: 0.05em;
+  }
+  footer .footer-right {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+  footer .footer-mark {
+    width: 14px; height: 14px;
+    filter: invert(1);
+    opacity: 0.4;
+  }
+
+  /* ---------- SCROLL REVEAL ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 900px) {
+    nav { padding: 16px 20px; }
+    .nav-right { gap: 20px; }
+    .nav-right a:not(.nav-status) { display: none; }
+    .hero { padding: 120px 20px 60px; }
+    .hero-mark { opacity: 0.05; right: -40px; width: 60vw; }
+    section { padding: 80px 20px; }
+    .product-body { padding: 28px; }
+    .product-name { font-size: 28px; }
+    .store-btn { min-width: 0; flex: 1; }
+    .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero-meta { gap: 28px; }
+    footer { padding: 28px 20px; flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (max-width: 520px) {
+    .product-stores { flex-direction: column; }
+    .store-btn { width: 100%; }
+    .product-header { flex-direction: column; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <img src="assets/black-logo.png" alt="Soonicorn" />
+    <span>Soonicorn</span>
+  </a>
+  <div class="nav-right">
+    <a href="#products">Products</a>
+    <a href="#contact">Contact</a>
+    <div class="nav-status">BUILDING IN PUBLIC</div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <img src="assets/black-logo.png" alt="" class="hero-mark" aria-hidden="true" />
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      SOONICORN TECH PVT LTD <span>//</span> SURAT, IN <span>//</span> EST. 2026
+    </div>
+
+    <h1 class="hero-title">
+      <div class="line"><span>Soon to be</span></div>
+      <div class="line"><span>unicorn.</span></div>
+      <div class="line"><span>Not yet, but close.</span></div>
+    </h1>
+
+    <p class="hero-sub">
+      We're a venture studio building inevitable software. Three products in the oven, one shipping now. If you're counting, the math is in our favor.
+    </p>
+
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Live Products</div>
+        <div class="hero-meta-value">01</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">In Development</div>
+        <div class="hero-meta-value">02</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">HQ</div>
+        <div class="hero-meta-value">Surat, Gujarat</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-label">Stack</div>
+        <div class="hero-meta-value">Flutter · AI · Vibes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRODUCTS ============ -->
+<section id="products">
+  <div class="section-inner">
+    <div class="section-label reveal">What We Make</div>
+    <h2 class="section-title reveal">
+      Our products,<br/><em>our</em> problems.
+    </h2>
+    <p class="section-desc reveal">
+      Everything here is built, owned, and operated by us. No client work. No service hours. We find a problem worth solving, we build the product, you subscribe.
+    </p>
+
+    <div class="products-grid" id="products-grid">
+      <!-- Products injected via JS for easy scaling -->
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-label reveal">Find Us</div>
+    <div class="contact-grid">
+      <h2 class="contact-headline reveal">
+        We build.<br/>You <em>subscribe.</em>
+      </h2>
+
+      <div class="contact-info reveal">
+        <div class="contact-block">
+          <div class="contact-label">Office</div>
+          <div class="contact-value">
+            Shop No. 07, Siddhashila Complex,<br/>
+            Opp. Mahavir Hospital, Nanpura,<br/>
+            Surat — 395001, Gujarat, India
+          </div>
+        </div>
+        <div class="contact-block">
+          <div class="contact-label">Phone</div>
+          <a href="tel:+919737209974" class="contact-value">+91 97372 09974</a>
+        </div>
+        <div class="contact-block">
+          <div class="contact-label">Hours</div>
+          <div class="contact-value">Monday — Saturday, 10:00 — 19:00 IST</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="footer-left">
+    © 2026 SOONICORN TECH PVT LTD. ALL RIGHTS RESERVED.
+  </div>
+  <div class="footer-right">
+    <span>MADE IN SURAT</span>
+    <img src="assets/black-logo.png" alt="" class="footer-mark" />
+  </div>
+</footer>
+
+<script>
+  // ============ PRODUCT DATA ============
+  // To add a new product: append an object to this array. That's it.
+  const products = [
+    {
+      index: 'P—01',
+      status: 'LIVE',
+      name: 'HomeoIQ',
+      tagline: 'Modern clinic management for homeopathy.',
+      description: "The operating system for the modern homeopathy practice. HomeoIQ replaces paper registers, WhatsApp appointment chaos, and scattered ledgers with a single, focused tool built for how homeopaths actually work — patient histories, repertories, appointments, and billing in one calm interface.",
+      banner: 'assets/banner.png',
+      website: 'https://homeoiq.in',
+      appStore: '#', // TODO: replace with live App Store URL once approved
+      playStore: '#', // TODO: replace with live Play Store URL once approved
+    },
+    // Future products go here. Example shape for when Bhadabook / Ealth launch:
+    // {
+    //   index: 'P—02',
+    //   status: 'LIVE',
+    //   name: 'Bhadabook',
+    //   tagline: 'Rent management, reimagined.',
+    //   description: '...',
+    //   banner: 'assets/bhadabook-banner.png',
+    //   website: 'https://bhadabook.com',
+    //   appStore: 'https://apps.apple.com/...',
+    //   playStore: 'https://play.google.com/...',
+    // },
+  ];
+
+  // Optional: show placeholder cards for products in development
+  const comingSoon = [
+    { index: 'P—02', name: 'Bhadabook', tagline: 'Rent management, reimagined.' },
+    { index: 'P—03', name: 'Ealth', tagline: 'Emergency meets everyday health.' },
+  ];
+
+  // ============ RENDER ============
+  const grid = document.getElementById('products-grid');
+
+  const appleIcon = `<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>`;
+  const playIcon = `<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.802 8.99l-2.302 2.302-8.636-8.634z"/></svg>`;
+  const arrowIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>`;
+
+  function renderProduct(p) {
+    return `
+      <article class="product-card reveal">
+        <div class="product-banner">
+          <img src="${p.banner}" alt="${p.name} banner" loading="lazy" />
+        </div>
+        <div class="product-body">
+          <div class="product-header">
+            <div class="product-title-block">
+              <div class="product-index">
+                <span class="dot"></span>
+                ${p.index} / ${p.status}
+              </div>
+              <h3 class="product-name">${p.name}</h3>
+              <div class="product-tagline">${p.tagline}</div>
+            </div>
+            <a href="${p.website}" target="_blank" rel="noopener" class="product-visit">
+              Visit site ${arrowIcon}
+            </a>
+          </div>
+
+          <p class="product-desc">${p.description}</p>
+
+          <div class="product-stores">
+            <a href="${p.appStore}" class="store-btn" target="_blank" rel="noopener" aria-label="Download ${p.name} on the App Store">
+              ${appleIcon}
+              <span class="store-text">
+                <span class="store-small">Download on the</span>
+                <span class="store-big">App Store</span>
+              </span>
+            </a>
+            <a href="${p.playStore}" class="store-btn" target="_blank" rel="noopener" aria-label="Get ${p.name} on Google Play">
+              ${playIcon}
+              <span class="store-text">
+                <span class="store-small">GET IT ON</span>
+                <span class="store-big">Google Play</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderComingSoon(p) {
+    return `
+      <article class="product-card coming-soon reveal">
+        <div class="product-body">
+          <div class="product-header">
+            <div class="product-title-block">
+              <div class="product-index">
+                <span class="dot" style="background:#555;box-shadow:none"></span>
+                ${p.index} / IN DEVELOPMENT
+              </div>
+              <h3 class="product-name">${p.name}</h3>
+              <div class="product-tagline">${p.tagline}</div>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  grid.innerHTML =
+    products.map(renderProduct).join('') +
+    comingSoon.map(renderComingSoon).join('');
+
+  // ============ NAV SCROLL STATE ============
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // ============ REVEAL ON SCROLL ============
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
